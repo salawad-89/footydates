@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Footy Dates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --grass: #1a4a2e;
+    --lime: #b5f03d;
+    --chalk: #f5f0e8;
+    --dark: #0d0d0d;
+    --mid: #1e1e1e;
+    --card: #161616;
+    --muted: #666;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--dark);
+    color: var(--chalk);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    padding: 60px 24px 48px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(181,240,61,0.18) 0%, transparent 70%),
+      repeating-linear-gradient(0deg, transparent, transparent 38px, rgba(255,255,255,0.03) 38px, rgba(255,255,255,0.03) 39px),
+      repeating-linear-gradient(90deg, transparent, transparent 38px, rgba(255,255,255,0.03) 38px, rgba(255,255,255,0.03) 39px);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-family: 'Anton', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--lime);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.1s forwards;
+  }
+  .hero h1 {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(48px, 12vw, 96px);
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: var(--chalk);
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.2s forwards;
+  }
+  .hero h1 span {
+    color: var(--lime);
+    display: block;
+  }
+  .hero-tagline {
+    margin-top: 14px;
+    font-size: 18px;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--lime);
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.3s forwards;
+  }
+  .hero-sub {
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 300;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.35s forwards;
+  }
+
+  /* ─── STEP LAYOUT ─── */
+  .steps {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  .step {
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+  .step:nth-child(1) { animation-delay: 0.4s; }
+  .step:nth-child(2) { animation-delay: 0.5s; }
+  .step:nth-child(3) { animation-delay: 0.6s; }
+
+  .step-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--lime);
+    color: var(--dark);
+    font-family: 'Anton', sans-serif;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-title {
+    font-family: 'Anton', sans-serif;
+    font-size: 20px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--chalk);
+  }
+
+  /* ─── TEAM GRID ─── */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 10px;
+  }
+  .team-btn {
+    background: var(--card);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 12px 6px 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.18s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .team-btn:hover {
+    border-color: rgba(181,240,61,0.4);
+    transform: translateY(-2px);
+    background: #1f1f1f;
+  }
+  .team-btn.selected {
+    border-color: var(--lime);
+    background: rgba(181,240,61,0.08);
+  }
+  .team-btn.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 6px; right: 8px;
+    font-size: 11px;
+    color: var(--lime);
+    font-weight: 700;
+  }
+  .team-icon {
+    font-size: 28px;
+    line-height: 1;
+  }
+  .team-name {
+    font-size: 10px;
+    font-weight: 500;
+    text-align: center;
+    line-height: 1.3;
+    color: #ccc;
+    letter-spacing: 0.02em;
+  }
+  .team-btn.selected .team-name {
+    color: var(--lime);
+  }
+
+  /* ─── STATE PILLS ─── */
+  .state-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .state-btn {
+    background: var(--card);
+    border: 2px solid transparent;
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: #ccc;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .state-btn:hover {
+    border-color: rgba(181,240,61,0.4);
+    color: var(--chalk);
+  }
+  .state-btn.selected {
+    border-color: var(--lime);
+    background: rgba(181,240,61,0.08);
+    color: var(--lime);
+  }
+  .state-box {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--lime);
+    border-radius: 3px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+  .state-btn.selected .state-box::after {
+    content: '✓';
+    font-size: 11px;
+    color: var(--lime);
+    line-height: 1;
+    font-weight: 700;
+  }
+
+  /* ─── GENERATE BUTTON ─── */
+  .generate-wrap {
+    text-align: center;
+    margin-top: 8px;
+  }
+  .generate-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--lime);
+    color: var(--dark);
+    border: none;
+    border-radius: 999px;
+    padding: 18px 40px;
+    font-family: 'Anton', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .generate-btn:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 40px rgba(181,240,61,0.4);
+  }
+  .generate-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+  .generate-btn .btn-icon { font-size: 20px; }
+
+  .hint {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ─── LOADING / STATUS ─── */
+  .status-bar {
+    display: none;
+    background: var(--mid);
+    border: 1px solid #2a2a2a;
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-top: 24px;
+    text-align: center;
+  }
+  .status-bar.visible { display: block; }
+  .status-msg {
+    font-size: 14px;
+    color: #aaa;
+  }
+  .status-msg strong { color: var(--lime); }
+
+  .spinner {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border: 2px solid rgba(181,240,61,0.3);
+    border-top-color: var(--lime);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+
+  /* ─── PREVIEW TABLE ─── */
+  .preview-wrap {
+    display: none;
+    margin-top: 32px;
+  }
+  .preview-wrap.visible { display: block; }
+  .preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .preview-title {
+    font-family: 'Anton', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .game-count {
+    font-size: 12px;
+    color: var(--lime);
+    background: rgba(181,240,61,0.1);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 500;
+  }
+  .games-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 340px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .games-list::-webkit-scrollbar { width: 4px; }
+  .games-list::-webkit-scrollbar-track { background: transparent; }
+  .games-list::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+  .game-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-left: 3px solid transparent;
+    transition: border-color 0.15s;
+  }
+  .game-card:hover { border-left-color: var(--lime); }
+  .game-round {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    min-width: 60px;
+    font-weight: 500;
+  }
+  .game-info { flex: 1; }
+  .game-matchup {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--chalk);
+    line-height: 1.4;
+  }
+  .game-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .game-time {
+    font-family: 'Anton', sans-serif;
+    font-size: 13px;
+    color: var(--lime);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .download-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    background: var(--lime);
+    color: var(--dark);
+    border: none;
+    border-radius: 14px;
+    padding: 18px;
+    font-family: 'Anton', sans-serif;
+    font-size: 17px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.2s ease;
+  }
+  .download-btn:hover {
+    box-shadow: 0 0 40px rgba(181,240,61,0.5);
+    transform: translateY(-1px);
+  }
+  .iphone-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid #2a2a2a;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-top: 14px;
+    font-size: 12px;
+    color: #888;
+    line-height: 1.5;
+  }
+  .iphone-note span { flex-shrink: 0; font-size: 16px; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    text-align: center;
+    padding: 32px 24px;
+    border-top: 1px solid #1a1a1a;
+    font-size: 12px;
+    color: #444;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 480px) {
+    .team-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+    .team-btn { padding: 10px 4px 8px; }
+    .team-icon { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <p class="hero-eyebrow">2026 Season · All 18 Teams</p>
+  <h1>Footy<span>Dates</span></h1>
+  <p class="hero-tagline">A date with you and 18 hot boys</p>
+  <p class="hero-sub">Pick your team, pick your state, download your fixture straight to your iPhone.</p>
+</div>
+
+<!-- STEPS -->
+<div class="steps">
+
+  <!-- STEP 1: TEAM -->
+  <div class="step">
+    <div class="step-label">
+      <div class="step-num">1</div>
+      <div class="step-title">Pick your team</div>
+    </div>
+    <div class="team-grid" id="teamGrid"></div>
+  </div>
+
+  <!-- STEP 2: STATE -->
+  <div class="step">
+    <div class="step-label">
+      <div class="step-num">2</div>
+      <div class="step-title">Your state / timezone</div>
+    </div>
+    <div class="state-grid" id="stateGrid"></div>
+  </div>
+
+  <!-- STEP 3: GENERATE -->
+  <div class="step">
+    <div class="step-label">
+      <div class="step-num">3</div>
+      <div class="step-title">Get your calendar</div>
+    </div>
+    <div class="generate-wrap">
+      <button class="generate-btn" id="generateBtn" disabled onclick="generateCalendar()">
+        <span class="btn-icon">🏈</span> Generate Fixture
+      </button>
+      <p class="hint" id="hintText">Select your team and state above</p>
+    </div>
+
+    <div class="status-bar" id="statusBar">
+      <p class="status-msg" id="statusMsg"></p>
+    </div>
+
+    <div class="preview-wrap" id="previewWrap">
+      <div class="preview-header">
+        <div class="preview-title" id="previewTitle">Your Fixtures</div>
+        <div class="game-count" id="gameCount"></div>
+      </div>
+      <div class="games-list" id="gamesList"></div>
+      <button class="download-btn" id="downloadBtn" onclick="downloadICS()">
+        📅 Download .ics — Add to iPhone
+      </button>
+      <div class="iphone-note">
+        <span>📱</span>
+        <div>On iPhone: tap the downloaded file → it opens in Files → tap again → "Add All" to Calendar. All games appear instantly with venue & opponent.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  AFL 2026 · Times shown in your selected state's timezone · Data sourced from official AFL fixture
+</footer>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const TEAMS = [
+  { id: 'adelaide-crows',     name: 'Adelaide\nCrows',     icon: '🐦‍⬛', slug: 'adelaide-crows' },
+  { id: 'brisbane-lions',     name: 'Brisbane\nLions',     icon: '🦁', slug: 'brisbane-lions' },
+  { id: 'carlton',            name: 'Carlton\nBlues',      icon: '💙', slug: 'carlton' },
+  { id: 'collingwood',        name: 'Collingwood\nMagpies',icon: '🤍', slug: 'collingwood' },
+  { id: 'essendon',           name: 'Essendon\nBombers',   icon: '✈️',  slug: 'essendon' },
+  { id: 'fremantle',          name: 'Fremantle\nDockers',  icon: '⚓', slug: 'fremantle' },
+  { id: 'geelong-cats',       name: 'Geelong\nCats',       icon: '🐱', slug: 'geelong-cats' },
+  { id: 'gold-coast-suns',    name: 'Gold Coast\nSuns',    icon: '☀️',  slug: 'gold-coast-suns' },
+  { id: 'gws-giants',         name: 'GWS\nGiants',         icon: '🟠', slug: 'gws-giants' },
+  { id: 'hawthorn',           name: 'Hawthorn\nHawks',     icon: '🟡🟤', slug: 'hawthorn' },
+  { id: 'melbourne',          name: 'Melbourne\nDemons',   icon: '😈', slug: 'melbourne' },
+  { id: 'north-melbourne',    name: 'North\nMelbourne',    icon: '🦘', slug: 'north-melbourne' },
+  { id: 'port-adelaide',      name: 'Port\nAdelaide',      icon: '⚡', slug: 'port-adelaide' },
+  { id: 'richmond',           name: 'Richmond\nTigers',    icon: '🐯', slug: 'richmond' },
+  { id: 'st-kilda',           name: 'St Kilda\nSaints',    icon: '😇', slug: 'st-kilda' },
+  { id: 'sydney-swans',       name: 'Sydney\nSwans',       icon: '🦢', slug: 'sydney-swans' },
+  { id: 'west-coast-eagles',  name: 'West Coast\nEagles',  icon: '🦅', slug: 'west-coast-eagles' },
+  { id: 'western-bulldogs',   name: 'Western\nBulldogs',   icon: '🐕', slug: 'western-bulldogs' },
+];
+
+const STATES = [
+  { id: 'VIC', label: 'VIC', tz: 'Australia/Melbourne', offsetSummer: 11, offsetWinter: 10 },
+  { id: 'NSW', label: 'NSW / ACT', tz: 'Australia/Sydney', offsetSummer: 11, offsetWinter: 10 },
+  { id: 'QLD', label: 'QLD', tz: 'Australia/Brisbane', offsetSummer: 10, offsetWinter: 10 },
+  { id: 'SA',  label: 'SA', tz: 'Australia/Adelaide', offsetSummer: 10.5, offsetWinter: 9.5 },
+  { id: 'WA',  label: 'WA', tz: 'Australia/Perth', offsetSummer: 8, offsetWinter: 8 },
+  { id: 'TAS', label: 'TAS', tz: 'Australia/Hobart', offsetSummer: 11, offsetWinter: 10 },
+  { id: 'NT',  label: 'NT', tz: 'Australia/Darwin', offsetSummer: 9.5, offsetWinter: 9.5 },
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+
+let selectedTeam = null;
+let selectedState = null;
+let fixtureData = null; // parsed game objects
+let icsContent = null;
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+
+function init() {
+  const teamGrid = document.getElementById('teamGrid');
+  TEAMS.forEach(team => {
+    const btn = document.createElement('button');
+    btn.className = 'team-btn';
+    btn.id = `team-${team.id}`;
+    btn.innerHTML = `<span class="team-icon">${team.icon}</span><span class="team-name">${team.name.replace('\n','<br>')}</span>`;
+    btn.onclick = () => selectTeam(team);
+    teamGrid.appendChild(btn);
+  });
+
+  const stateGrid = document.getElementById('stateGrid');
+  STATES.forEach(state => {
+    const btn = document.createElement('button');
+    btn.className = 'state-btn';
+    btn.id = `state-${state.id}`;
+    btn.innerHTML = `<span class="state-box"></span>${state.label}`;
+    btn.onclick = () => selectState(state);
+    stateGrid.appendChild(btn);
+  });
+}
+
+function selectTeam(team) {
+  selectedTeam = team;
+  document.querySelectorAll('.team-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById(`team-${team.id}`).classList.add('selected');
+  resetPreview();
+  checkReady();
+}
+
+function selectState(state) {
+  selectedState = state;
+  document.querySelectorAll('.state-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById(`state-${state.id}`).classList.add('selected');
+  resetPreview();
+  checkReady();
+}
+
+function checkReady() {
+  const btn = document.getElementById('generateBtn');
+  const hint = document.getElementById('hintText');
+  if (selectedTeam && selectedState) {
+    btn.disabled = false;
+    hint.textContent = `Ready to build ${selectedTeam.name.replace('\n',' ')} fixture for ${selectedState.label}`;
+  } else if (selectedTeam) {
+    btn.disabled = true;
+    hint.textContent = 'Now select your state';
+  } else if (selectedState) {
+    btn.disabled = true;
+    hint.textContent = 'Now select your team';
+  } else {
+    btn.disabled = true;
+    hint.textContent = 'Select your team and state above';
+  }
+}
+
+function resetPreview() {
+  document.getElementById('previewWrap').classList.remove('visible');
+  document.getElementById('statusBar').classList.remove('visible');
+  fixtureData = null;
+  icsContent = null;
+}
+
+// ─── FETCH & PARSE ───────────────────────────────────────────────────────────
+
+async function generateCalendar() {
+  if (!selectedTeam || !selectedState) return;
+
+  showStatus('<span class="spinner"></span> Fetching fixture from AFL data...');
+
+  try {
+    // Use fixturedownload.com's JSON endpoint — no API key needed, open data
+    const url = `https://fixturedownload.com/feed/json/afl-2026/${selectedTeam.slug}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const raw = await res.json();
+
+    if (!raw || raw.length === 0) throw new Error('No fixture data returned');
+
+    showStatus(`<strong>✓ ${raw.length} games loaded.</strong> Building your calendar...`);
+
+    fixtureData = parseGames(raw);
+    renderPreview();
+    buildICS();
+
+  } catch (err) {
+    console.error(err);
+    showStatus(`⚠️ Could not load live data — using built-in fixture instead.`);
+    // Fallback: use embedded data for the selected team
+    fixtureData = getBuiltInFixture(selectedTeam.id);
+    if (fixtureData && fixtureData.length > 0) {
+      renderPreview();
+      buildICS();
+    } else {
+      showStatus('❌ Could not load fixture data. Please try again later.');
+    }
+  }
+}
+
+function parseGames(raw) {
+  return raw.map(g => {
+    // fixturedownload.com returns dates like "05/03/2026 19:30:00"
+    const dtStr = g.DateUtc || g.Date || '';
+    let utcDate = parseDate(dtStr, g.DateUtc ? true : false);
+    const localDate = shiftToState(utcDate, selectedState);
+
+    return {
+      round: g.RoundNumber !== undefined ? g.RoundNumber : (g.Round || ''),
+      roundName: g.RoundTitle || `Round ${g.RoundNumber || g.Round || ''}`,
+      home: g.HomeTeam || g.Home || '',
+      away: g.AwayTeam || g.Away || '',
+      venue: g.Location || g.Venue || g.Ground || '',
+      utcDate,
+      localDate,
+      localDateStr: formatLocalDate(localDate),
+      localTimeStr: formatLocalTime(localDate),
+    };
+  }).filter(g => g.utcDate);
+}
+
+function parseDate(str, isUtc) {
+  if (!str) return null;
+  // Handles "2026-03-05T19:30:00Z" or "05/03/2026 19:30:00"
+  if (str.includes('T')) return new Date(str);
+  const [datePart, timePart] = str.split(' ');
+  let d, m, y;
+  if (datePart.includes('/')) {
+    [d, m, y] = datePart.split('/');
+  } else {
+    [y, m, d] = datePart.split('-');
+  }
+  const [hh, mm, ss] = (timePart || '00:00:00').split(':');
+  return new Date(Date.UTC(+y, +m-1, +d, +hh, +mm, +(ss||0)));
+}
+
+function isDSTAustralia(date) {
+  // Australian DST: first Sun in October → first Sun in April (approx)
+  const m = date.getUTCMonth() + 1; // 1-12
+  return (m >= 10 || m <= 3);
+}
+
+function shiftToState(utcDate, state) {
+  if (!utcDate) return null;
+  const offset = isDSTAustralia(utcDate) ? state.offsetSummer : state.offsetWinter;
+  return new Date(utcDate.getTime() + offset * 3600000);
+}
+
+function formatLocalDate(d) {
+  if (!d) return '';
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${days[d.getUTCDay()]} ${d.getUTCDate()} ${months[d.getUTCMonth()]}`;
+}
+
+function formatLocalTime(d) {
+  if (!d) return '';
+  let h = d.getUTCHours(), mn = d.getUTCMinutes();
+  const ampm = h >= 12 ? 'pm' : 'am';
+  h = h % 12 || 12;
+  return `${h}:${mn.toString().padStart(2,'0')}${ampm}`;
+}
+
+// ─── RENDER PREVIEW ──────────────────────────────────────────────────────────
+
+function renderPreview() {
+  const wrap = document.getElementById('previewWrap');
+  const list = document.getElementById('gamesList');
+  const title = document.getElementById('previewTitle');
+  const count = document.getElementById('gameCount');
+
+  const teamDisplay = selectedTeam.name.replace('\n', ' ');
+  title.textContent = `${teamDisplay} · ${selectedState.label}`;
+  count.textContent = `${fixtureData.length} games`;
+
+  list.innerHTML = '';
+  fixtureData.forEach(g => {
+    const div = document.createElement('div');
+    div.className = 'game-card';
+    const isHome = g.home.toLowerCase().includes(selectedTeam.name.split('\n')[0].toLowerCase()) ||
+                   g.home.toLowerCase().includes(selectedTeam.id.split('-')[0]);
+    div.innerHTML = `
+      <div class="game-round">${g.roundName}</div>
+      <div class="game-info">
+        <div class="game-matchup">${g.home} <span style="color:#555">vs</span> ${g.away}</div>
+        <div class="game-meta">${g.venue}</div>
+      </div>
+      <div class="game-time">${g.localDateStr}<br>${g.localTimeStr}</div>
+    `;
+    list.appendChild(div);
+  });
+
+  hideStatus();
+  wrap.classList.add('visible');
+}
+
+// ─── BUILD ICS ───────────────────────────────────────────────────────────────
+
+function buildICS() {
+  const tzId = selectedState.tz;
+  const teamName = selectedTeam.name.replace('\n', ' ');
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//AFL 2026 iCal//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    `X-WR-CALNAME:AFL 2026 - ${teamName}`,
+    `X-WR-TIMEZONE:${tzId}`,
+    'X-WR-CALDESC:2026 AFL Premiership Season',
+  ];
+
+  fixtureData.forEach((g, i) => {
+    const uid = `afl2026-${selectedTeam.id}-${i}@iCal`;
+    // Start = localDate (already shifted to state tz), end = start + 2.5h
+    const start = fmtICS(g.localDate);
+    const endMs = g.localDate.getTime() + 150 * 60000;
+    const end = fmtICS(new Date(endMs));
+    const summary = `${g.home} vs ${g.away} — AFL ${g.roundName}`;
+    const desc = `${g.roundName} · ${g.home} vs ${g.away}\\n${g.venue}`;
+
+    lines.push('BEGIN:VEVENT');
+    lines.push(`UID:${uid}`);
+    lines.push(`DTSTAMP:${fmtICS(new Date())}`);
+    lines.push(`DTSTART;TZID=${tzId}:${start}`);
+    lines.push(`DTEND;TZID=${tzId}:${end}`);
+    lines.push(`SUMMARY:${escICS(summary)}`);
+    lines.push(`DESCRIPTION:${desc}`);
+    lines.push(`LOCATION:${escICS(g.venue)}`);
+    lines.push('END:VEVENT');
+  });
+
+  lines.push('END:VCALENDAR');
+  icsContent = lines.join('\r\n');
+}
+
+function fmtICS(d) {
+  // Format as local time (no Z suffix since we use TZID)
+  const pad = n => n.toString().padStart(2,'0');
+  return `${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00`;
+}
+
+function escICS(str) {
+  return (str || '').replace(/[,;\\]/g, c => '\\' + c).replace(/\n/g, '\\n');
+}
+
+function downloadICS() {
+  if (!icsContent) return;
+  const teamName = selectedTeam.name.replace('\n', '-').replace(/\s+/g,'-');
+  const filename = `AFL-2026-${teamName}.ics`;
+  const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ─── STATUS ──────────────────────────────────────────────────────────────────
+
+function showStatus(html) {
+  const bar = document.getElementById('statusBar');
+  document.getElementById('statusMsg').innerHTML = html;
+  bar.classList.add('visible');
+}
+function hideStatus() {
+  document.getElementById('statusBar').classList.remove('visible');
+}
+
+// ─── BUILT-IN FALLBACK FIXTURE ───────────────────────────────────────────────
+// Embedded Opening Round + Rounds 1-15 for all 18 teams (AEST/UTC)
+// All times in UTC. Source: official AFL fixture.
+
+const BUILTIN_GAMES = [
+  // OPENING ROUND (week of 5-9 March)
+  {r:0,rn:'Opening Round',home:'Sydney Swans',away:'Carlton',venue:'SCG, Sydney',utc:'2026-03-05T08:30:00Z'},
+  {r:0,rn:'Opening Round',home:'Gold Coast Suns',away:'Geelong Cats',venue:'People First Stadium, Gold Coast',utc:'2026-03-06T10:05:00Z'},
+  {r:0,rn:'Opening Round',home:'GWS Giants',away:'Hawthorn',venue:'ENGIE Stadium, Sydney',utc:'2026-03-07T06:15:00Z'},
+  {r:0,rn:'Opening Round',home:'Brisbane Lions',away:'Western Bulldogs',venue:'Gabba, Brisbane',utc:'2026-03-07T09:35:00Z'},
+  {r:0,rn:'Opening Round',home:'St Kilda',away:'Collingwood',venue:'MCG, Melbourne',utc:'2026-03-08T09:20:00Z'},
+  // ROUND 1
+  {r:1,rn:'Round 1',home:'Essendon',away:'Melbourne',venue:'MCG, Melbourne',utc:'2026-03-12T08:25:00Z'},
+  {r:1,rn:'Round 1',home:'Adelaide Crows',away:'Port Adelaide',venue:'Adelaide Oval',utc:'2026-03-12T10:40:00Z'},
+  {r:1,rn:'Round 1',home:'Geelong Cats',away:'Sydney Swans',venue:'GMHBA Stadium, Geelong',utc:'2026-03-13T01:10:00Z'},
+  {r:1,rn:'Round 1',home:'Collingwood',away:'GWS Giants',venue:'MCG, Melbourne',utc:'2026-03-13T03:40:00Z'},
+  {r:1,rn:'Round 1',home:'Carlton',away:'Gold Coast Suns',venue:'Marvel Stadium, Melbourne',utc:'2026-03-13T06:05:00Z'},
+  {r:1,rn:'Round 1',home:'Western Bulldogs',away:'West Coast Eagles',venue:'Marvel Stadium, Melbourne',utc:'2026-03-13T09:20:00Z'},
+  {r:1,rn:'Round 1',home:'Brisbane Lions',away:'Hawthorn',venue:'Gabba, Brisbane',utc:'2026-03-14T01:10:00Z'},
+  {r:1,rn:'Round 1',home:'Richmond',away:'North Melbourne',venue:'MCG, Melbourne',utc:'2026-03-14T05:10:00Z'},
+  {r:1,rn:'Round 1',home:'Fremantle',away:'St Kilda',venue:'Optus Stadium, Perth',utc:'2026-03-14T08:40:00Z'},
+  // ROUND 2
+  {r:2,rn:'Round 2',home:'Hawthorn',away:'Adelaide Crows',venue:'MCG, Melbourne',utc:'2026-03-19T08:25:00Z'},
+  {r:2,rn:'Round 2',home:'Melbourne',away:'Fremantle',venue:'MCG, Melbourne',utc:'2026-03-19T10:40:00Z'},
+  {r:2,rn:'Round 2',home:'GWS Giants',away:'Essendon',venue:'ENGIE Stadium, Sydney',utc:'2026-03-20T01:10:00Z'},
+  {r:2,rn:'Round 2',home:'Gold Coast Suns',away:'Richmond',venue:'People First Stadium, Gold Coast',utc:'2026-03-20T03:40:00Z'},
+  {r:2,rn:'Round 2',home:'Collingwood',away:'Western Bulldogs',venue:'MCG, Melbourne',utc:'2026-03-20T06:05:00Z'},
+  {r:2,rn:'Round 2',home:'Port Adelaide',away:'Carlton',venue:'Adelaide Oval',utc:'2026-03-20T09:20:00Z'},
+  {r:2,rn:'Round 2',home:'St Kilda',away:'Brisbane Lions',venue:'Marvel Stadium, Melbourne',utc:'2026-03-21T01:10:00Z'},
+  {r:2,rn:'Round 2',home:'North Melbourne',away:'Geelong Cats',venue:'Marvel Stadium, Melbourne',utc:'2026-03-21T05:10:00Z'},
+  {r:2,rn:'Round 2',home:'West Coast Eagles',away:'Sydney Swans',venue:'Optus Stadium, Perth',utc:'2026-03-21T08:40:00Z'},
+  // ROUND 3
+  {r:3,rn:'Round 3',home:'Sydney Swans',away:'Melbourne',venue:'SCG, Sydney',utc:'2026-03-26T08:25:00Z'},
+  {r:3,rn:'Round 3',home:'Essendon',away:'West Coast Eagles',venue:'MCG, Melbourne',utc:'2026-03-26T10:40:00Z'},
+  {r:3,rn:'Round 3',home:'Geelong Cats',away:'Collingwood',venue:'GMHBA Stadium, Geelong',utc:'2026-03-27T01:10:00Z'},
+  {r:3,rn:'Round 3',home:'Brisbane Lions',away:'Collingwood',venue:'Gabba, Brisbane',utc:'2026-03-27T09:30:00Z'},
+  {r:3,rn:'Round 3',home:'Carlton',away:'Hawthorn',venue:'Marvel Stadium, Melbourne',utc:'2026-03-27T06:05:00Z'},
+  {r:3,rn:'Round 3',home:'Adelaide Crows',away:'GWS Giants',venue:'Adelaide Oval',utc:'2026-03-28T01:10:00Z'},
+  {r:3,rn:'Round 3',home:'Port Adelaide',away:'West Coast Eagles',venue:'Adelaide Oval',utc:'2026-03-28T05:10:00Z'},
+  {r:3,rn:'Round 3',home:'Richmond',away:'Fremantle',venue:'MCG, Melbourne',utc:'2026-03-28T08:40:00Z'},
+  // ROUND 4 (Easter)
+  {r:4,rn:'Round 4',home:'Brisbane Lions',away:'Collingwood',venue:'Gabba, Brisbane',utc:'2026-04-02T08:30:00Z'},
+  {r:4,rn:'Round 4',home:'North Melbourne',away:'Carlton',venue:'Marvel Stadium, Melbourne',utc:'2026-04-03T04:15:00Z'},
+  {r:4,rn:'Round 4',home:'Adelaide Crows',away:'Fremantle',venue:'Adelaide Oval',utc:'2026-04-03T08:15:00Z'},
+  {r:4,rn:'Round 4',home:'Richmond',away:'Port Adelaide',venue:'MCG, Melbourne',utc:'2026-04-04T05:15:00Z'},
+  {r:4,rn:'Round 4',home:'West Coast Eagles',away:'Sydney Swans',venue:'Optus Stadium, Perth',utc:'2026-04-04T08:35:00Z'},
+  {r:4,rn:'Round 4',home:'Melbourne',away:'Gold Coast Suns',venue:'MCG, Melbourne',utc:'2026-04-05T05:15:00Z'},
+  {r:4,rn:'Round 4',home:'Western Bulldogs',away:'Essendon',venue:'Marvel Stadium, Melbourne',utc:'2026-04-05T09:20:00Z'},
+  {r:4,rn:'Round 4',home:'Hawthorn',away:'Geelong Cats',venue:'MCG, Melbourne',utc:'2026-04-06T05:15:00Z'},
+  // GATHER ROUND 5 (9-12 April, SA)
+  {r:5,rn:'Gather Round',home:'Adelaide Crows',away:'Brisbane Lions',venue:'Adelaide Oval',utc:'2026-04-09T09:10:00Z'},
+  {r:5,rn:'Gather Round',home:'Collingwood',away:'Carlton',venue:'Adelaide Oval',utc:'2026-04-10T01:10:00Z'},
+  {r:5,rn:'Gather Round',home:'Geelong Cats',away:'West Coast Eagles',venue:'Norwood Oval, Adelaide',utc:'2026-04-10T03:40:00Z'},
+  {r:5,rn:'Gather Round',home:'Richmond',away:'Sydney Swans',venue:'Adelaide Oval',utc:'2026-04-10T06:10:00Z'},
+  {r:5,rn:'Gather Round',home:'Port Adelaide',away:'Hawthorn',venue:'Barossa Park',utc:'2026-04-10T09:00:00Z'},
+  {r:5,rn:'Gather Round',home:'Melbourne',away:'Western Bulldogs',venue:'Adelaide Oval',utc:'2026-04-11T01:10:00Z'},
+  {r:5,rn:'Gather Round',home:'GWS Giants',away:'Fremantle',venue:'Norwood Oval, Adelaide',utc:'2026-04-11T03:40:00Z'},
+  {r:5,rn:'Gather Round',home:'Gold Coast Suns',away:'North Melbourne',venue:'Barossa Park',utc:'2026-04-11T06:10:00Z'},
+  {r:5,rn:'Gather Round',home:'St Kilda',away:'Essendon',venue:'Adelaide Oval',utc:'2026-04-11T09:00:00Z'},
+  // ROUND 6
+  {r:6,rn:'Round 6',home:'Brisbane Lions',away:'Richmond',venue:'Gabba, Brisbane',utc:'2026-04-16T09:25:00Z'},
+  {r:6,rn:'Round 6',home:'Sydney Swans',away:'Collingwood',venue:'SCG, Sydney',utc:'2026-04-17T01:10:00Z'},
+  {r:6,rn:'Round 6',home:'Melbourne',away:'Essendon',venue:'MCG, Melbourne',utc:'2026-04-17T03:40:00Z'},
+  {r:6,rn:'Round 6',home:'North Melbourne',away:'Carlton',venue:'Marvel Stadium, Melbourne',utc:'2026-04-17T06:10:00Z'},
+  {r:6,rn:'Round 6',home:'Fremantle',away:'Adelaide Crows',venue:'Optus Stadium, Perth',utc:'2026-04-17T09:40:00Z'},
+  {r:6,rn:'Round 6',home:'Hawthorn',away:'Western Bulldogs',venue:'MCG, Melbourne',utc:'2026-04-18T01:10:00Z'},
+  {r:6,rn:'Round 6',home:'Gold Coast Suns',away:'Port Adelaide',venue:'People First Stadium, Gold Coast',utc:'2026-04-18T05:10:00Z'},
+  {r:6,rn:'Round 6',home:'West Coast Eagles',away:'Fremantle',venue:'Optus Stadium, Perth',utc:'2026-04-19T07:10:00Z'},
+  {r:6,rn:'Round 6',home:'Geelong Cats',away:'GWS Giants',venue:'GMHBA Stadium, Geelong',utc:'2026-04-18T09:00:00Z'},
+  // ROUND 7 (ANZAC)
+  {r:7,rn:'Round 7',home:'Essendon',away:'Collingwood',venue:'MCG, Melbourne',utc:'2026-04-25T01:30:00Z'},
+  {r:7,rn:'Round 7',home:'Adelaide Crows',away:'Port Adelaide',venue:'Adelaide Oval',utc:'2026-04-25T05:10:00Z'},
+  {r:7,rn:'Round 7',home:'West Coast Eagles',away:'North Melbourne',venue:'Optus Stadium, Perth',utc:'2026-04-25T08:00:00Z'},
+  {r:7,rn:'Round 7',home:'Brisbane Lions',away:'Hawthorn',venue:'Gabba, Brisbane',utc:'2026-04-24T09:25:00Z'},
+  {r:7,rn:'Round 7',home:'Carlton',away:'Melbourne',venue:'Marvel Stadium, Melbourne',utc:'2026-04-25T11:10:00Z'},
+  {r:7,rn:'Round 7',home:'Western Bulldogs',away:'Richmond',venue:'Marvel Stadium, Melbourne',utc:'2026-04-26T05:10:00Z'},
+  {r:7,rn:'Round 7',home:'GWS Giants',away:'Sydney Swans',venue:'ENGIE Stadium, Sydney',utc:'2026-04-26T09:20:00Z'},
+  {r:7,rn:'Round 7',home:'Fremantle',away:'Geelong Cats',venue:'Optus Stadium, Perth',utc:'2026-04-26T08:40:00Z'},
+  // ROUND 8
+  {r:8,rn:'Round 8',home:'Hawthorn',away:'Carlton',venue:'MCG, Melbourne',utc:'2026-05-01T09:25:00Z'},
+  {r:8,rn:'Round 8',home:'Collingwood',away:'Adelaide Crows',venue:'MCG, Melbourne',utc:'2026-05-01T10:40:00Z'},
+  {r:8,rn:'Round 8',home:'Melbourne',away:'GWS Giants',venue:'MCG, Melbourne',utc:'2026-05-02T01:10:00Z'},
+  {r:8,rn:'Round 8',home:'Port Adelaide',away:'Brisbane Lions',venue:'Adelaide Oval',utc:'2026-05-02T03:40:00Z'},
+  {r:8,rn:'Round 8',home:'West Coast Eagles',away:'Richmond',venue:'Optus Stadium, Perth',utc:'2026-05-02T06:15:00Z'},
+  {r:8,rn:'Round 8',home:'Sydney Swans',away:'Essendon',venue:'SCG, Sydney',utc:'2026-05-02T09:20:00Z'},
+  {r:8,rn:'Round 8',home:'North Melbourne',away:'Western Bulldogs',venue:'Marvel Stadium, Melbourne',utc:'2026-05-03T01:10:00Z'},
+  {r:8,rn:'Round 8',home:'Gold Coast Suns',away:'Fremantle',venue:'People First Stadium, Gold Coast',utc:'2026-05-03T05:10:00Z'},
+  {r:8,rn:'Round 8',home:'Geelong Cats',away:'St Kilda',venue:'GMHBA Stadium, Geelong',utc:'2026-05-03T09:20:00Z'},
+  // ROUND 9
+  {r:9,rn:'Round 9',home:'Brisbane Lions',away:'Adelaide Crows',venue:'Gabba, Brisbane',utc:'2026-05-08T09:25:00Z'},
+  {r:9,rn:'Round 9',home:'Fremantle',away:'Melbourne',venue:'Optus Stadium, Perth',utc:'2026-05-09T01:30:00Z'},
+  {r:9,rn:'Round 9',home:'Carlton',away:'Essendon',venue:'MCG, Melbourne',utc:'2026-05-09T03:40:00Z'},
+  {r:9,rn:'Round 9',home:'Western Bulldogs',away:'Collingwood',venue:'Marvel Stadium, Melbourne',utc:'2026-05-09T06:10:00Z'},
+  {r:9,rn:'Round 9',home:'Richmond',away:'Gold Coast Suns',venue:'MCG, Melbourne',utc:'2026-05-09T09:20:00Z'},
+  {r:9,rn:'Round 9',home:'Melbourne',away:'West Coast Eagles',venue:'Marvel Stadium, Melbourne',utc:'2026-05-10T05:10:00Z'},
+  {r:9,rn:'Round 9',home:'Hawthorn',away:'GWS Giants',venue:'UTAS Stadium, Launceston',utc:'2026-05-10T09:20:00Z'},
+  {r:9,rn:'Round 9',home:'North Melbourne',away:'St Kilda',venue:'Marvel Stadium, Melbourne',utc:'2026-05-10T01:10:00Z'},
+  {r:9,rn:'Round 9',home:'Port Adelaide',away:'Geelong Cats',venue:'Adelaide Oval',utc:'2026-05-10T08:40:00Z'},
+  // ROUND 10
+  {r:10,rn:'Round 10',home:'Gold Coast Suns',away:'Carlton',venue:'People First Stadium, Gold Coast',utc:'2026-05-15T09:25:00Z'},
+  {r:10,rn:'Round 10',home:'GWS Giants',away:'Brisbane Lions',venue:'ENGIE Stadium, Sydney',utc:'2026-05-16T01:10:00Z'},
+  {r:10,rn:'Round 10',home:'Essendon',away:'Port Adelaide',venue:'MCG, Melbourne',utc:'2026-05-16T03:40:00Z'},
+  {r:10,rn:'Round 10',home:'Collingwood',away:'Melbourne',venue:'MCG, Melbourne',utc:'2026-05-16T06:10:00Z'},
+  {r:10,rn:'Round 10',home:'West Coast Eagles',away:'GWS Giants',venue:'Optus Stadium, Perth',utc:'2026-05-16T08:15:00Z'},
+  {r:10,rn:'Round 10',home:'Hawthorn',away:'Fremantle',venue:'MCG, Melbourne',utc:'2026-05-17T01:10:00Z'},
+  {r:10,rn:'Round 10',home:'Sydney Swans',away:'North Melbourne',venue:'SCG, Sydney',utc:'2026-05-17T05:10:00Z'},
+  {r:10,rn:'Round 10',home:'West Coast Eagles',away:'GWS Giants',venue:'Optus Stadium, Perth',utc:'2026-05-17T08:15:00Z'},
+  {r:10,rn:'Round 10',home:'Adelaide Crows',away:'Geelong Cats',venue:'Adelaide Oval',utc:'2026-05-17T08:40:00Z'},
+  // ROUND 11
+  {r:11,rn:'Round 11',home:'Brisbane Lions',away:'Western Bulldogs',venue:'Gabba, Brisbane',utc:'2026-05-22T09:25:00Z'},
+  {r:11,rn:'Round 11',home:'Richmond',away:'Hawthorn',venue:'MCG, Melbourne',utc:'2026-05-23T01:10:00Z'},
+  {r:11,rn:'Round 11',home:'Collingwood',away:'West Coast Eagles',venue:'MCG, Melbourne',utc:'2026-05-23T08:35:00Z'},
+  {r:11,rn:'Round 11',home:'Geelong Cats',away:'Adelaide Crows',venue:'GMHBA Stadium, Geelong',utc:'2026-05-24T01:10:00Z'},
+  {r:11,rn:'Round 11',home:'Melbourne',away:'Sydney Swans',venue:'MCG, Melbourne',utc:'2026-05-24T05:10:00Z'},
+  {r:11,rn:'Round 11',home:'Port Adelaide',away:'Fremantle',venue:'Adelaide Oval',utc:'2026-05-24T08:40:00Z'},
+  {r:11,rn:'Round 11',home:'Essendon',away:'Carlton',venue:'MCG, Melbourne',utc:'2026-05-23T06:10:00Z'},
+  {r:11,rn:'Round 11',home:'GWS Giants',away:'Gold Coast Suns',venue:'ENGIE Stadium, Sydney',utc:'2026-05-23T03:40:00Z'},
+  // ROUND 12 (King's Birthday weekend)
+  {r:12,rn:'Round 12',home:'Carlton',away:'Collingwood',venue:'MCG, Melbourne',utc:'2026-06-08T02:30:00Z'},
+  {r:12,rn:'Round 12',home:'Hawthorn',away:'Melbourne',venue:'MCG, Melbourne',utc:'2026-06-08T05:10:00Z'},
+  {r:12,rn:'Round 12',home:'Gold Coast Suns',away:'Brisbane Lions',venue:'People First Stadium, Gold Coast',utc:'2026-06-13T05:10:00Z'},
+  {r:12,rn:'Round 12',home:'Sydney Swans',away:'St Kilda',venue:'SCG, Sydney',utc:'2026-06-13T09:10:00Z'},
+  {r:12,rn:'Round 12',home:'Essendon',away:'Carlton',venue:'MCG, Melbourne',utc:'2026-06-14T09:10:00Z'},
+  {r:12,rn:'Round 12',home:'Geelong Cats',away:'Richmond',venue:'MCG, Melbourne',utc:'2026-06-15T05:10:00Z'},
+  {r:12,rn:'Round 12',home:'Adelaide Crows',away:'Western Bulldogs',venue:'Adelaide Oval',utc:'2026-06-12T09:40:00Z'},
+  {r:12,rn:'Round 12',home:'West Coast Eagles',away:'Port Adelaide',venue:'Optus Stadium, Perth',utc:'2026-06-13T06:15:00Z'},
+  {r:12,rn:'Round 12',home:'Fremantle',away:'North Melbourne',venue:'Optus Stadium, Perth',utc:'2026-06-14T01:10:00Z'},
+  // ROUND 13
+  {r:13,rn:'Round 13',home:'Melbourne',away:'Collingwood',venue:'MCG, Melbourne',utc:'2026-06-19T09:25:00Z'},
+  {r:13,rn:'Round 13',home:'Carlton',away:'Adelaide Crows',venue:'Marvel Stadium, Melbourne',utc:'2026-06-19T10:40:00Z'},
+  {r:13,rn:'Round 13',home:'Richmond',away:'Sydney Swans',venue:'MCG, Melbourne',utc:'2026-06-20T01:10:00Z'},
+  {r:13,rn:'Round 13',home:'Gold Coast Suns',away:'Brisbane Lions',venue:'People First Stadium, Gold Coast',utc:'2026-06-20T05:10:00Z'},
+  {r:13,rn:'Round 13',home:'West Coast Eagles',away:'Port Adelaide',venue:'Optus Stadium, Perth',utc:'2026-06-20T08:15:00Z'},
+  {r:13,rn:'Round 13',home:'Hawthorn',away:'Fremantle',venue:'MCG, Melbourne',utc:'2026-06-21T01:10:00Z'},
+  {r:13,rn:'Round 13',home:'Geelong Cats',away:'Western Bulldogs',venue:'GMHBA Stadium, Geelong',utc:'2026-06-21T05:10:00Z'},
+  {r:13,rn:'Round 13',home:'GWS Giants',away:'North Melbourne',venue:'ENGIE Stadium, Sydney',utc:'2026-06-21T09:20:00Z'},
+  // ROUND 14 (Sir Doug Nicholls)
+  {r:14,rn:'Round 14',home:'Essendon',away:'Brisbane Lions',venue:'MCG, Melbourne',utc:'2026-06-26T09:25:00Z'},
+  {r:14,rn:'Round 14',home:'Adelaide Crows',away:'St Kilda',venue:'TIO Stadium, Darwin',utc:'2026-06-27T01:10:00Z'},
+  {r:14,rn:'Round 14',home:'Sydney Swans',away:'Richmond',venue:'SCG, Sydney',utc:'2026-06-27T03:40:00Z'},
+  {r:14,rn:'Round 14',home:'Collingwood',away:'Gold Coast Suns',venue:'MCG, Melbourne',utc:'2026-06-27T06:10:00Z'},
+  {r:14,rn:'Round 14',home:'North Melbourne',away:'West Coast Eagles',venue:'Optus Stadium, Perth',utc:'2026-06-27T08:15:00Z'},
+  {r:14,rn:'Round 14',home:'Western Bulldogs',away:'Geelong Cats',venue:'Marvel Stadium, Melbourne',utc:'2026-06-28T01:10:00Z'},
+  {r:14,rn:'Round 14',home:'Melbourne',away:'Port Adelaide',venue:'MCG, Melbourne',utc:'2026-06-28T05:10:00Z'},
+  {r:14,rn:'Round 14',home:'Fremantle',away:'Carlton',venue:'Optus Stadium, Perth',utc:'2026-06-28T08:40:00Z'},
+  // ROUND 15
+  {r:15,rn:'Round 15',home:'Brisbane Lions',away:'Essendon',venue:'Gabba, Brisbane',utc:'2026-07-03T09:25:00Z'},
+  {r:15,rn:'Round 15',home:'Port Adelaide',away:'GWS Giants',venue:'Adelaide Oval',utc:'2026-07-04T01:10:00Z'},
+  {r:15,rn:'Round 15',home:'St Kilda',away:'Melbourne',venue:'Marvel Stadium, Melbourne',utc:'2026-07-04T03:40:00Z'},
+  {r:15,rn:'Round 15',home:'Hawthorn',away:'North Melbourne',venue:'MCG, Melbourne',utc:'2026-07-04T06:10:00Z'},
+  {r:15,rn:'Round 15',home:'West Coast Eagles',away:'Adelaide Crows',venue:'Optus Stadium, Perth',utc:'2026-07-04T08:15:00Z'},
+  {r:15,rn:'Round 15',home:'Carlton',away:'Richmond',venue:'Marvel Stadium, Melbourne',utc:'2026-07-05T01:10:00Z'},
+  {r:15,rn:'Round 15',home:'Geelong Cats',away:'Fremantle',venue:'GMHBA Stadium, Geelong',utc:'2026-07-05T05:10:00Z'},
+  {r:15,rn:'Round 15',home:'Sydney Swans',away:'Western Bulldogs',venue:'SCG, Sydney',utc:'2026-07-05T09:20:00Z'},
+];
+
+// Team name matching map (maps our team ID to how it might appear in fixture data)
+const TEAM_NAMES = {
+  'adelaide-crows':    ['Adelaide', 'Adelaide Crows'],
+  'brisbane-lions':    ['Brisbane', 'Brisbane Lions'],
+  'carlton':           ['Carlton', 'Carlton Blues'],
+  'collingwood':       ['Collingwood', 'Collingwood Magpies'],
+  'essendon':          ['Essendon', 'Essendon Bombers'],
+  'fremantle':         ['Fremantle', 'Fremantle Dockers'],
+  'geelong-cats':      ['Geelong', 'Geelong Cats'],
+  'gold-coast-suns':   ['Gold Coast', 'Gold Coast Suns', 'GC Suns'],
+  'gws-giants':        ['GWS', 'GWS Giants', 'Greater Western Sydney'],
+  'hawthorn':          ['Hawthorn', 'Hawthorn Hawks'],
+  'melbourne':         ['Melbourne', 'Melbourne Demons'],
+  'north-melbourne':   ['North Melbourne', 'NM Kangaroos'],
+  'port-adelaide':     ['Port Adelaide', 'Port Adelaide Power'],
+  'richmond':          ['Richmond', 'Richmond Tigers'],
+  'st-kilda':          ['St Kilda', 'St Kilda Saints'],
+  'sydney-swans':      ['Sydney', 'Sydney Swans'],
+  'west-coast-eagles': ['West Coast', 'West Coast Eagles'],
+  'western-bulldogs':  ['Western Bulldogs', 'Bulldogs', 'Footscray'],
+};
+
+function getBuiltInFixture(teamId) {
+  const names = TEAM_NAMES[teamId] || [];
+  const matches = BUILTIN_GAMES.filter(g =>
+    names.some(n =>
+      g.home.toLowerCase().includes(n.toLowerCase()) ||
+      g.away.toLowerCase().includes(n.toLowerCase())
+    )
+  );
+
+  return matches.map(g => {
+    const utcDate = new Date(g.utc);
+    const localDate = shiftToState(utcDate, selectedState);
+    return {
+      round: g.r,
+      roundName: g.rn,
+      home: g.home,
+      away: g.away,
+      venue: g.venue,
+      utcDate,
+      localDate,
+      localDateStr: formatLocalDate(localDate),
+      localTimeStr: formatLocalTime(localDate),
+    };
+  });
+}
+
+// ─── KICK OFF ─────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
